@@ -1,126 +1,42 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kiến tìm đường - BFS vs Random</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiến: Random vs BFS</title>
 <style>
-:root{--ink:#1f2937;--muted:#64748b;--paper:#f7f8f4;--panel:#fff;--line:#dbe3d5;--green:#28734a;--red:#b91c1c;--gold:#b7791f}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,Segoe UI,Arial,sans-serif}
-header{background:#244b36;color:#fff;padding:22px max(18px,calc((100% - 1160px)/2))}
-header h1{margin:0 0 5px;font-size:clamp(22px,4vw,32px)}header p{margin:0;color:#d7e9dc}
-main{max-width:1160px;margin:20px auto;padding:0 16px}
-.toolbar,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:15px}
-.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-select,button{font:inherit;border:1px solid #cbd5c0;border-radius:9px;padding:9px 12px;background:#fff;color:var(--ink)}
-button{cursor:pointer;background:#286744;color:white;border:0;font-weight:650}
-button.alt{background:#e8efe8;color:#244b36;border:1px solid #cbdccf}
-button:disabled{opacity:.5;cursor:not-allowed}
-.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.board{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
-.board h2{font-size:18px;margin:0 0 3px}.sub{font-size:12px;color:var(--muted);margin-bottom:10px}
-canvas{display:block;width:100%;height:auto;background:#f1f6e9;border:1px solid #d9e5cd;border-radius:9px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.metric{background:#f4f7f0;border-radius:8px;padding:8px;font-size:11px;color:var(--muted)}
-.metric b{display:block;font-size:17px;color:var(--ink);margin-top:2px}
-.status{font-size:13px;font-weight:650;margin-top:9px;min-height:20px}
-.good{color:#16803c}.bad{color:#b91c1c}.warn{color:#a16207}
-.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
-.log{max-height:170px;overflow:auto;font-size:12px;line-height:1.7;color:#475569}
-.pill{display:inline-block;background:#edf5ec;color:#286744;border-radius:99px;padding:3px 8px;font-size:11px;margin-right:5px}
-.note{font-size:13px;color:#596579;line-height:1.6}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left}
-@media(max-width:760px){.boards,.bottom{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
-</style></head>
-<body>
-<header><h1>🐜 Kiến tìm đường: BFS đấu với Random</h1><p>Một cuộc đua tìm thức ăn, né bọ ngựa và trở về tổ an toàn.</p></header>
-<main>
-<section class="toolbar">
- <div><label>Bản đồ</label><select id="mapChoice"><option value="easy">Khu vườn dễ</option><option value="medium" selected>Khu vườn nhiều ngã rẽ</option><option value="hard">Khu vườn khó</option></select></div>
- <div><label>Tốc độ mô phỏng</label><select id="speed"><option value="slow">Chậm</option><option value="normal" selected>Bình thường</option><option value="fast">Nhanh</option></select></div>
- <button id="startBtn">▶ Bắt đầu cuộc đua</button><button class="alt" id="stepBtn">Đi từng lượt</button><button class="alt" id="resetBtn">↻ Tạo ván mới</button>
-</section>
-
-<section class="boards">
- <article class="board">
-  <h2>🎲 Kiến Random</h2><div class="sub">Chọn ngẫu nhiên ô an toàn chưa đi qua; có thể đi lạc hoặc mắc kẹt.</div>
-  <canvas id="randomCanvas" width="600" height="420"></canvas>
-  <div class="metrics"><div class="metric">Thời gian<b id="rTime">0</b></div><div class="metric">Đã đi<b id="rSteps">0</b></div><div class="metric">Điểm<b id="rScore">0</b></div></div>
-  <div class="status" id="rStatus">Đang chờ xuất phát.</div>
- </article>
- <article class="board">
-  <h2>🧠 Kiến BFS</h2><div class="sub">Dùng BFS tìm tuyến an toàn có ít bước nhất từ tổ đến thức ăn rồi quay về.</div>
-  <canvas id="bfsCanvas" width="600" height="420"></canvas>
-  <div class="metrics"><div class="metric">Thời gian<b id="bTime">0</b></div><div class="metric">Đã đi<b id="bSteps">0</b></div><div class="metric">Điểm<b id="bScore">0</b></div></div>
-  <div class="status" id="bStatus">Đang chờ xuất phát.</div>
- </article>
-</section>
-
-<section class="bottom">
- <article class="panel"><h3>🏆 Bảng kết quả ván này</h3>
-  <table><thead><tr><th>Chỉ số</th><th>Random</th><th>BFS</th></tr></thead><tbody>
-   <tr><td>Kết quả</td><td id="rResult">—</td><td id="bResult">—</td></tr>
-   <tr><td>Tổng số bước</td><td id="rTotal">—</td><td id="bTotal">—</td></tr>
-   <tr><td>Thưởng tốc độ</td><td id="rBonus">—</td><td id="bBonus">—</td></tr>
-  </tbody></table>
-  <p class="note" id="winner">BFS và Random sẽ chạy trên cùng một bản đồ để so sánh công bằng.</p>
- </article>
- <article class="panel"><h3>📜 Nhật ký di chuyển</h3><div class="log" id="log">Chưa có hoạt động.</div></article>
-</section>
-<section class="panel">
- <h3>Luật chơi và cách tính điểm</h3>
- <p class="note"><span class="pill">Tổ</span> Điểm xuất phát. <span class="pill">🍯</span> Thức ăn. <span class="pill">🦗</span> Bọ ngựa đứng im, ô nguy hiểm không thể bước vào. <span class="pill">🟩</span> Đường kiến đã đi.</p>
- <ul class="note">
-  <li>Kiến phải đi từ tổ đến thức ăn, lấy thức ăn rồi quay về tổ. Chỉ khi về tới tổ mới được tính là chiến thắng.</li>
-  <li>Mỗi lượt di chuyển tốn 1 đơn vị thời gian. Nếu vượt quá giới hạn thời gian, kiến kiệt sức và thua.</li>
-  <li>Random chọn ngẫu nhiên một ô hợp lệ chưa thăm (không quay lại ô vừa đi). Khi hết đường lựa chọn, kiến bị mắc kẹt.</li>
-  <li>BFS tìm đường ít bước nhất trên bản đồ dạng lưới không trọng số. Bọ ngựa được xem là chướng ngại vật cố định.</li>
-  <li>Điểm: mang thức ăn về tổ được 100 điểm; thưởng tốc độ tối đa 50 điểm, giảm 2 điểm mỗi bước vượt quá đường tối ưu.</li>
- </ul>
- <p class="note"><b>Ý nghĩa thực nghiệm:</b> Đây là mô hình học thuật. Bọ ngựa đứng im và không tấn công; phiên bản sau có thể thêm vùng phát hiện, xác suất bị bắt, năng lượng, nhiều nguồn thức ăn và bản đồ sinh ngẫu nhiên.</p>
-</section>
-</main>
+:root{font-family:system-ui,Segoe UI,sans-serif;color:#203126;background:#f3f6ef}*{box-sizing:border-box}body{margin:0}header{background:#244b36;color:white;padding:20px max(16px,calc((100% - 1200px)/2))}header h1{margin:0}header p{margin:5px 0 0;color:#d9e8dd}main{max-width:1200px;padding:16px;margin:auto}.bar,.panel,.board{background:white;border:1px solid #dbe3d5;border-radius:12px;padding:14px;margin-bottom:14px}.bar{display:flex;align-items:end;gap:10px;flex-wrap:wrap}label{font-size:12px;color:#64748b;display:block;margin-bottom:4px}select,button{font:inherit;padding:9px 12px;border:1px solid #cbd5c0;border-radius:8px}button{background:#286744;color:white;border:0;cursor:pointer;font-weight:650}button.alt{background:#e8efe8;color:#244b36}button:disabled{opacity:.5}.boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.board h2{margin:0}.sub,.note{font-size:13px;color:#64748b}.sub{margin:3px 0 10px}canvas{width:100%;height:auto;background:#f1f6e9;border:1px solid #d9e5cd;border-radius:8px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.metric{background:#f4f7f0;padding:8px;border-radius:7px;color:#64748b;font-size:11px}.metric b{display:block;color:#203126;font-size:17px}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:14px}.log{height:210px;overflow:auto;font-size:12px;line-height:1.7}.good{color:#16803c;font-weight:bold}@media(max-width:760px){.boards,.bottom{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>🐜 Kiến tìm thức ăn: Random vs BFS</h1><p>So sánh hai đàn kiến trong 30 ngày, mỗi ngày 300 lượt.</p></header>
+<main><section class="bar">
+<div><label>Bản đồ</label><select id="mapChoice"><option value="easy">Khu vườn dễ</option><option value="medium" selected>Khu vườn nhiều ngã rẽ</option><option value="hard">Khu vườn khó</option></select></div>
+<div><label>Tốc độ</label><select id="speed"><option value="slow">Chậm</option><option value="normal" selected>Bình thường</option><option value="fast">Nhanh</option></select></div>
+<button id="startBtn">▶ Bắt đầu</button><button class="alt" id="stepBtn">Đi một lượt</button><button class="alt" id="resetBtn">↻ Ván mới</button><button class="alt" id="stepsBtn">Tải log CSV</button><button class="alt" id="resultsBtn">Tải kết quả JSON</button>
+</section><section class="board"><h2>Ban do chung: Random va BFS</h2><div class="sub">Moi ngay moi nhom cu 3 kien. Mau cam la duong Random, mau xanh la duong BFS.</div><canvas id="worldCanvas" width="900" height="720"></canvas><div class="metrics"><div class="metric">Ngay / luot<b id="simTime">1 / 100</b></div><div class="metric">Random mang ve<b id="rFood">0</b></div><div class="metric">BFS mang ve<b id="bFood">0</b></div><div class="metric">Thuc an tren ban<b id="foodCount">0</b></div><div class="metric">Random con song / 50<b id="rAlive">50</b></div><div class="metric">Random dang di<b id="rOut">3</b></div><div class="metric">BFS con song / 50<b id="bAlive">50</b></div><div class="metric">BFS dang di<b id="bOut">3</b></div></div></section>
+<section class="bottom"><article class="panel"><h3>Kết quả</h3><p id="winner">Mỗi kiến đi một ô trong mỗi lượt; sau đó quái vật di chuyển.</p><p class="note">Điểm so sánh chính là số thức ăn được mang về tổ trong 300 lượt. Hai bàn có cùng bản đồ và vị trí quái vật ban đầu.</p></article><article class="panel"><h3>Nhật ký</h3><div class="log" id="log">Chưa bắt đầu.</div></article></section>
+<section class="panel"><h3>Luat mo phong (co dinh)</h3><ol class="note"><li>Moi chien luoc co mot dan 50 kien. Moi ngay chi dieu toi da 3 kien con song cua moi dan ra ngoai; kien chet duoc giu trang thai chet va khong duoc di tiep.</li><li>Mot ngay co dung 100 luot. Hai dan dung chung mot ban do 30 x 24, mot nguon thuc an va mot bo quai vat. De can bang vi tri, hai to o hai goc doi dien va doi ben cho nhau moi ngay.</li><li>Moi kien bat dau tai to cua nhom minh; muc tieu la phan thuc an gan nhat. Khi nhat duoc moi, muc tieu doi thanh duong ve chinh to do. Chi khi ve toi to moi duoc tinh la giao thuc an.</li><li>Food sinh 4 phan moi 15 luot, dung yen tai vi tri sinh ra, ton tai toi da 60 luot roi bien mat neu chua duoc nhat. Thuc an bi nhat se bi go khoi ban do.</li><li>Random chon buoc ngau nhien co huong toi moi gan nhat va tham khao vet dan. BFS tim duong ngan an toan toi moi gan nhat; khi mang moi, BFS tim duong an toan ve to.</li><li>Vet Random mau cam va vet BFS mau xanh la duong di that cua tung kien, hien thi tren cung mot ban do.</li><li>Moi di trong vung 3 x 3; kien cham hai con moi khac nhau se chet. Bo ngo ngua chiem hai o, di trong vung 5 x 5 va tan cong trong tam 2 o tu dau. Nhen chiem hai o, di trong vung 3 x 3 va de bay sau moi 5 buoc. Cham bo ngo ngua, nhen hoac bay la chet.</li><li>So sanh bang tong so phan moi moi dan giao ve to trong 30 ngay. CSV luu tung buoc; JSON luu ket qua theo ngay va tong ket.</li></ol></section></main>
+<script src="/Ants/ant.js"></script><script src="/Monters/monsters.js"></script><script src="/Food/food.js"></script>
 <script>
-const W=15,H=10,CELL=40,START=[0,0],FOOD=[14,9],MAX_TURNS=95;
-const maps={
- easy:[[3,1],[3,2],[3,3],[7,2],[7,3],[7,4],[10,6],[10,7],[10,8]],
- medium:[[2,0],[2,1],[2,2],[2,3],[5,1],[5,2],[5,3],[5,4],[5,5],[8,4],[8,5],[8,6],[8,7],[11,6],[11,7],[11,8],[3,7],[4,7],[5,7],[6,7]],
- hard:[[1,1],[1,2],[1,3],[1,4],[1,8],[2,4],[2,8],[3,0],[3,1],[3,2],[3,4],[3,5],[3,6],[3,8],[4,6],[4,8],[5,2],[5,3],[5,4],[5,6],[5,8],[6,0],[6,1],[6,6],[6,8],[7,3],[7,4],[7,5],[7,6],[8,1],[8,8],[9,1]]
-};
-let walls=[],foodTaken=false,ants={},timer=null,turn=0,running=false,logs=[];
-const $=id=>document.getElementById(id);
-function key(p){return p[0]+','+p[1]}function eq(a,b){return a[0]===b[0]&&a[1]===b[1]}
-function inside(p){return p[0]>=0&&p[0]<W&&p[1]>=0&&p[1]<H}
-function safe(p){return inside(p)&&!walls.has(key(p))}
-function neigh(p){return [[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>[p[0]+x,p[1]+y]).filter(safe)}
-function bfsPath(a,b){let q=[a],parent=new Map([[key(a),null]]);for(let i=0;i<q.length;i++){let u=q[i];if(eq(u,b))break;for(let v of neigh(u))if(!parent.has(key(v))){parent.set(key(v),u);q.push(v)}}if(!parent.has(key(b)))return null;let path=[],cur=b;while(cur){path.push(cur);cur=parent.get(key(cur))}return path.reverse()}
-function buildPlan(){let out=bfsPath(START,FOOD);if(!out)return null;let back=bfsPath(FOOD,START);return back?out.concat(back.slice(1)):null}
-function newAnt(type,plan){return {type,pos:[...START],path:[],plan:plan||[],phase:'outbound',food:false,done:false,dead:false,steps:0,visited:new Set([key(START)]),score:0,route:[START]}}
-function reset(){stop();let choice=$('mapChoice').value;walls=new Set(maps[choice].map(key));foodTaken=false;turn=0;logs=[];let plan=buildPlan();ants={random:newAnt('random',plan),bfs:newAnt('bfs',plan)};if(!plan){log('Bản đồ này không có đường BFS tới thức ăn.');}
-$('rStatus').textContent='Đang chờ xuất phát.';$('bStatus').textContent='Đang chờ xuất phát.';$('rResult').textContent='—';$('bResult').textContent='—';$('rTotal').textContent='—';$('bTotal').textContent='—';$('rBonus').textContent='—';$('bBonus').textContent='—';$('winner').textContent='Hai kiến được đặt trên cùng một bản đồ.';['rTime','rSteps','rScore','bTime','bSteps','bScore'].forEach(x=>$(x).textContent='0');drawAll()}
-function log(s){logs.unshift('• '+s);$('log').innerHTML=logs.slice(0,18).map(x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>')}
-function draw(canvasId,ant){let c=$(canvasId),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#edf5e5';ctx.fillRect(0,0,c.width,c.height);
-for(let x=0;x<=W;x++){ctx.strokeStyle='#d5e2cb';ctx.beginPath();ctx.moveTo(x*CELL,0);ctx.lineTo(x*CELL,H*CELL);ctx.stroke()}
-for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*CELL);ctx.lineTo(W*CELL,y*CELL);ctx.stroke()}
-for(let k of walls){let [x,y]=k.split(',').map(Number);ctx.fillStyle='#6b4935';ctx.fillRect(x*CELL+2,y*CELL+2,CELL-4,CELL-4);ctx.font='23px serif';ctx.fillText('🦗',x*CELL+7,y*CELL+29)}
-ctx.font='25px serif';ctx.fillText('🏠',3,28);ctx.fillText('🍯',FOOD[0]*CELL+5,FOOD[1]*CELL+29);
-if(ant.route.length>1){ctx.strokeStyle=ant.type==='bfs'?'#239653':'#d18b22';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ant.route.forEach((p,i)=>{let x=p[0]*CELL+20,y=p[1]*CELL+20;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
-ctx.font='27px serif';ctx.fillText(ant.dead?'💀':ant.done?'🐜🏆':'🐜',ant.pos[0]*CELL+4,ant.pos[1]*CELL+30);
-if(ant.food&&!ant.done&&!ant.dead){ctx.font='15px serif';ctx.fillText('🍯',ant.pos[0]*CELL+22,ant.pos[1]*CELL+12)}
-}
-function drawAll(){draw('randomCanvas',ants.random);draw('bfsCanvas',ants.bfs)}
-function updateUI(){for(let [k,p] of [['random','r'],['bfs','b']]){let a=ants[k];$(p+'Time').textContent=a.steps;$(p+'Steps').textContent=a.steps;$(p+'Score').textContent=a.score;}}
-function finish(a,success,reason){a.done=success;a.dead=!success;a.score=success?100+Math.max(0,50-2*Math.max(0,a.steps-(a.plan.length-1))):0;let p=a.type==='bfs'?'b':'r';$(p+'Status').textContent=success?'🎉 Đã mang thức ăn về tổ!':('💀 '+reason);$(p+'Status').className='status '+(success?'good':'bad');$(p+'Result').textContent=success?'Chiến thắng':'Thất bại';$(p+'Total').textContent=a.steps;$(p+'Bonus').textContent=success?'+'+(a.score-100):'0';}
-function moveBFS(a){if(a.done||a.dead)return;let next=a.plan[a.steps+1];if(!next){finish(a,false,'Không còn đường đi.');return}a.pos=[...next];a.steps++;a.route.push(a.pos);if(eq(a.pos,FOOD)&&!a.food){a.food=true;log('Kiến BFS lấy được thức ăn.')}if(eq(a.pos,START)&&a.food){finish(a,true,'');log('Kiến BFS đã về tổ!')}}
-function moveRandom(a){if(a.done||a.dead)return;let options=neigh(a.pos).filter(p=>!a.visited.has(key(p)));if(!options.length){finish(a,false,'Mắc kẹt, không còn ô mới để đi.');log('Kiến Random mắc kẹt.');return}
-let next=options[Math.floor(Math.random()*options.length)];a.pos=next;a.steps++;a.route.push(next);a.visited.add(key(next));if(eq(next,FOOD)&&!a.food){a.food=true;log('Kiến Random tìm thấy thức ăn.')}
-if(a.food&&eq(next,START)){finish(a,true,'');log('Kiến Random mang thức ăn về tổ!')}}
-function oneTurn(){if(!running&&turn>0)return;turn++;for(let a of [ants.random,ants.bfs]){if(a.done||a.dead)continue;if(a.steps>=MAX_TURNS){finish(a,false,'Hết thời gian, kiến kiệt sức.');continue}if(a.type==='random')moveRandom(a);else moveBFS(a)}
-updateUI();drawAll();if([ants.random,ants.bfs].every(a=>a.done||a.dead)){stop();showWinner()} }
-function showWinner(){let r=ants.random,b=ants.bfs;let msg;if(b.score>r.score)msg='BFS thắng ván này nhờ hoàn thành nhiệm vụ hiệu quả hơn.';else if(r.score>b.score)msg='Random thắng ván này (đây là kết quả ngẫu nhiên của bản đồ này).';else msg='Hai phương pháp hòa điểm.';$('winner').textContent=msg+' BFS dùng tuyến ít bước nhất; Random có thể may mắn hoặc mắc kẹt.'}
-function start(){if(running)return;running=true;log('Cuộc đua bắt đầu!');let ms={slow:650,normal:300,fast:90}[$('speed').value];timer=setInterval(oneTurn,ms)}
-function stop(){running=false;if(timer){clearInterval(timer);timer=null}}
-$('startBtn').onclick=start;$('stepBtn').onclick=()=>{if(turn===0)log('Bắt đầu đi từng lượt.');oneTurn()};$('resetBtn').onclick=reset;$('mapChoice').onchange=reset;
-reset();
+const W=30,H=24,CELL=30,START=[0,0],MAX=100,DAYS=30,COLONY=50,DAILY_DISPATCH=3,FOOD_INTERVAL=15,FOOD_BATCH=4;
+const maps={easy:[[3,1],[3,2],[3,3],[7,2],[7,3],[7,4],[10,6],[10,7],[10,8]],medium:[[2,0],[2,1],[2,2],[2,3],[5,1],[5,2],[5,3],[5,4],[5,5],[8,4],[8,5],[8,6],[8,7],[11,6],[11,7],[11,8],[3,7],[4,7],[5,7],[6,7]],hard:[[1,1],[1,2],[1,3],[1,4],[1,8],[2,4],[2,8],[3,0],[3,1],[3,2],[3,4],[3,5],[3,6],[3,8],[4,6],[4,8],[5,2],[5,3],[5,4],[5,6],[5,8],[6,0],[6,1],[6,6],[6,8],[7,3],[7,4],[7,5],[7,6],[8,1],[8,8],[9,1]]};
+let state,timer=null,running=false,logs=[],stepRows=[],daily=[];
+const $=id=>document.getElementById(id),key=p=>p[0]+','+p[1],eq=(a,b)=>a[0]===b[0]&&a[1]===b[1],inside=p=>p[0]>=0&&p[0]<W&&p[1]>=0&&p[1]<H,dirs=[[1,0],[-1,0],[0,1],[0,-1]],add=(p,d)=>[p[0]+d[0],p[1]+d[1]],rand=a=>a[Math.floor(Math.random()*a.length)];
+function init(){stop();state={walls:new Set(maps[$('mapChoice').value].map(key)),foods:[],foodAges:new Map(),foodLifetime:60,monsters:MonsterRules.createSet(),turn:0,day:1,width:W,height:H,nests:{random:START,bfs:[W-1,H-1]},nest:START,ants:{random:AntAgents.createGroup('random',COLONY,START),bfs:AntAgents.createGroup('bfs',COLONY,START)},activeAnts:{random:[],bfs:[]},dispatchCursor:{random:0,bfs:0},dayFood:{random:0,bfs:0},total:{random:0,bfs:0},trails:{random:[],bfs:[]},trailMarks:{random:new Set(),bfs:new Set()}};logs=[];stepRows=[];daily=[];setNestsForDay();state.activeAnts={random:dispatchAnts('random'),bfs:dispatchAnts('bfs')};log('Experiment started: 50 ants per group; dispatch up to 3 living ants per group each day.');$('winner').textContent='30 days x 100 turns; nests are at opposite corners. Food appears every 15 turns.';update();drawWorld()}
+function setNestsForDay(){state.nests=state.day%2?{random:[0,0],bfs:[W-1,H-1]}:{random:[W-1,H-1],bfs:[0,0]}}
+function dispatchAnts(name){const colony=state.ants[name],selected=[];let cursor=state.dispatchCursor[name],scanned=0;while(selected.length<DAILY_DISPATCH&&scanned<COLONY){const ant=colony[cursor%COLONY];cursor=(cursor+1)%COLONY;scanned++;if(!ant.alive)continue;ant.pos=[...state.nests[name]];ant.nest=[...state.nests[name]];ant.carrying=false;ant.termiteHits.clear();ant.trail=[];state.trails[name].push(ant.trail);selected.push(ant)}state.dispatchCursor[name]=cursor;return selected}
+function blocked(point){return MonsterRules.isBlocked(state,point)}
+function moveAnt(ant,name){if(!ant.alive)return;let next=ant.type==='bfs'?AntAgents.bfsNext(ant,state,blocked):AntAgents.randomNext(ant,state,blocked,state.trailMarks.random,state.trailMarks.bfs);if(!next||!inside(next))next=ant.pos;ant.pos=next;ant.trail.push(next);state.trailMarks[name].add(key(next));let event='move',hit=MonsterRules.dangerAt(state,next);if(hit){if(hit.lethal){ant.alive=false;event=hit.trap?'trapped':'eaten'}else{ant.termiteHits.add(hit.monster);event='termite_encounter';if(ant.termiteHits.size>=2){ant.alive=false;event='eaten_by_second_termite'}}}if(ant.alive&&!ant.carrying&&state.foods.some(food=>eq(food,next))){ant.carrying=true;state.foods=state.foods.filter(food=>!eq(food,next));state.foodAges.delete(key(next));event='food_picked'}if(ant.alive&&ant.carrying&&eq(next,ant.nest)){ant.carrying=false;ant.food++;state.dayFood[name]++;state.total[name]++;event='food_delivered'}stepRows.push(`${state.day},${state.turn},${name==='random'?'R':'B'},${ant.id},${next[0]},${next[1]},${event}`)}
+function tick(){if(state.day>DAYS)return;state.turn++;const foodChange=FoodManager.tick(state,FOOD_INTERVAL,FOOD_BATCH);if(foodChange.spawned)log(`Day ${state.day}, step ${state.turn}: ${foodChange.spawned} food spawned.`);if(foodChange.expired)log(`${foodChange.expired} food expired after waiting 60 turns.`);const order=state.turn%2?['random','bfs']:['bfs','random'];for(const name of order)for(const ant of state.activeAnts[name])moveAnt(ant,name);MonsterRules.moveAfterAnts(state);resolveThreats();if(state.turn%MAX===0)finishDay();update();drawWorld();if(state.day>DAYS){stop();finishExperiment()}}
+function resolveThreats(){for(const name of ['random','bfs'])for(const ant of state.activeAnts[name]){if(!ant.alive)continue;const hit=MonsterRules.dangerAt(state,ant.pos);if(!hit)continue;let event='monster_attack';if(hit.lethal){ant.alive=false;event=hit.trap?'trapped':'eaten'}else{ant.termiteHits.add(hit.monster);event='termite_encounter';if(ant.termiteHits.size>=2){ant.alive=false;event='eaten_by_second_termite'}}if(!ant.alive)stepRows.push(`${state.day},${state.turn},${name==='random'?'R':'B'},${ant.id},${ant.pos[0]},${ant.pos[1]},${event}`)}}
+function finishDay(){const row={day:state.day,random:state.dayFood.random,bfs:state.dayFood.bfs,randomTotal:state.total.random,bfsTotal:state.total.bfs,randomAlive:state.ants.random.filter(a=>a.alive).length,bfsAlive:state.ants.bfs.filter(a=>a.alive).length,randomDispatched:state.activeAnts.random.length,bfsDispatched:state.activeAnts.bfs.length};daily.push(row);log(`Day ${state.day}: Random ${row.random} delivered; BFS ${row.bfs} delivered.`);state.day++;state.turn=0;if(state.day<=DAYS){setNestsForDay();state.dayFood={random:0,bfs:0};state.activeAnts={random:dispatchAnts('random'),bfs:dispatchAnts('bfs')}}}
+function finishExperiment(){const result=report();localStorage.setItem('antBfsLastResult',JSON.stringify(result));$('winner').textContent=`Winner: ${result.winner}; Random ${result.total.random} food, BFS ${result.total.bfs} food.`;log('Experiment complete. Export the movement CSV and results JSON.')}
+function report(){return {daysCompleted:daily.length,turnsPerDay:MAX,colonySizePerGroup:COLONY,antsDispatchedPerGroupPerDay:DAILY_DISPATCH,nests:state.nests,map:{width:W,height:H,choice:$('mapChoice').value},foodSpawn:{everyTurns:FOOD_INTERVAL,count:FOOD_BATCH,lifetimeTurns:state.foodLifetime},total:{...state.total},daily,winner:state.total.bfs>state.total.random?'BFS':state.total.random>state.total.bfs?'Random':'Tie'}}
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportSteps(){download('ant-steps.csv','day,step,group,ant_id,x,y,event\n'+stepRows.join('\n'),'text/csv;charset=utf-8')}function exportResults(){download('ant-results.json',JSON.stringify(report(),null,2),'application/json')}
+function log(text){logs.unshift(text);$('log').innerHTML=logs.slice(0,40).map(x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>')}
+function update(){$('simTime').textContent=`${Math.min(state.day,DAYS)} / ${state.turn}`;$('rFood').textContent=state.total.random;$('bFood').textContent=state.total.bfs;$('foodCount').textContent=state.foods.length;$('rAlive').textContent=state.ants.random.filter(a=>a.alive).length;$('bAlive').textContent=state.ants.bfs.filter(a=>a.alive).length;$('rOut').textContent=state.activeAnts.random.filter(a=>a.alive).length;$('bOut').textContent=state.activeAnts.bfs.filter(a=>a.alive).length}
+function drawWorld(){const c=$('worldCanvas'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.fillStyle='#edf5e5';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#d5e2cb';for(let i=0;i<=W;i++){x.beginPath();x.moveTo(i*CELL,0);x.lineTo(i*CELL,H*CELL);x.stroke()}for(let i=0;i<=H;i++){x.beginPath();x.moveTo(0,i*CELL);x.lineTo(W*CELL,i*CELL);x.stroke()}for(const k of state.walls){const [cx,cy]=k.split(',').map(Number);x.fillStyle='#78634b';x.fillRect(cx*CELL+2,cy*CELL+2,CELL-4,CELL-4)}for(const [group,color] of [['random','#d18b22'],['bfs','#239653']]){x.strokeStyle=color;x.globalAlpha=.62;x.lineWidth=2;for(const path of state.trails[group])if(path.length>1){x.beginPath();path.forEach((point,i)=>{const px=point[0]*CELL+CELL/2,py=point[1]*CELL+CELL/2;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}x.globalAlpha=1}x.font='20px serif';for(const nest of Object.values(state.nests)){x.fillText(String.fromCodePoint(0x1F3E0),nest[0]*CELL+2,nest[1]*CELL+22)}for(const f of state.foods)x.fillText(String.fromCodePoint(0x1F33E),f[0]*CELL+4,f[1]*CELL+23);for(const m of state.monsters){x.fillText(m.type==='termite'?String.fromCodePoint(0x1F41C):m.type==='mantis'?String.fromCodePoint(0x1F997):String.fromCodePoint(0x1F577),m.pos[0]*CELL+3,m.pos[1]*CELL+23);for(const trap of m.traps||[])x.fillText(String.fromCodePoint(0x1F578),trap[0]*CELL+3,trap[1]*CELL+23)}for(const [group,color] of [['random','#ff9800'],['bfs','#00a844']]){const deployed=state.activeAnts[group].filter(ant=>ant.alive);x.fillStyle=color;deployed.forEach((ant,i)=>{x.beginPath();x.arc(ant.pos[0]*CELL+15+(i%3-1)*5,ant.pos[1]*CELL+15+(Math.floor(i/3)-1)*5,6,0,Math.PI*2);x.fill();x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()});const nest=state.nests[group];x.fillStyle='#17251b';x.font='bold 11px system-ui';x.fillText(String(state.ants[group].filter(ant=>ant.alive).length),nest[0]*CELL+20,nest[1]*CELL+11)}}
+function start(){if(running||state.day>DAYS)return;running=true;timer=setInterval(tick,{slow:2000,normal:1000,fast:250}[$('speed').value])}function stop(){running=false;if(timer){clearInterval(timer);timer=null}}
+$('startBtn').onclick=start;$('stepBtn').onclick=()=>{if(state.day<=DAYS)tick()};$('resetBtn').onclick=init;$('mapChoice').onchange=init;$('stepsBtn').onclick=exportSteps;$('resultsBtn').onclick=exportResults;init();
 </script></body></html>
+
+
