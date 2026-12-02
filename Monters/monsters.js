@@ -46,6 +46,8 @@
       const point = [monster.pos[0] + x, monster.pos[1] + y];
       if (point[0] < 0 || point[0] >= state.width || point[1] < 0 || point[1] >= state.height) continue;
       if (state.walls.has(key(point)) || Object.values(state.nests || { main: state.nest }).some(nest => same(point, nest))) continue;
+      if (monster.type === 'mantis' && Object.values(state.nests || { main: state.nest }).some(nest =>
+        Math.abs(point[0] - nest[0]) <= 2 && Math.abs(point[1] - nest[1]) <= 2)) continue;
       if (state.monsters.some(other => other !== monster && occupies(other, point))) continue;
       options.push(point);
     }
