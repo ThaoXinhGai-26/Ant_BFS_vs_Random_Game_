@@ -2,13 +2,23 @@
 setlocal
 cd /d "%~dp0"
 
+set "PYTHON="
 where py >nul 2>nul
-if %errorlevel%==0 (
-    set "PYTHON=py -3"
-) else (
+if not errorlevel 1 (
+    py -3 --version >nul 2>nul
+    if not errorlevel 1 set "PYTHON=py -3"
+)
+
+if not defined PYTHON (
     where python >nul 2>nul
     if errorlevel 1 (
         echo Khong tim thay Python. Hay cai Python 3.9 tro len va chon Add Python to PATH.
+        pause
+        exit /b 1
+    )
+    python --version >nul 2>nul
+    if errorlevel 1 (
+        echo Khong the chay Python. Hay cai Python 3.9 tro len va chon Add Python to PATH.
         pause
         exit /b 1
     )

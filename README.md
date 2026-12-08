@@ -5,7 +5,7 @@ Mo phong hai chien luoc tim moi tren cung ban do, cung thuc an va cung bo quai v
 ## Chay game
 
 1. Cai Python 3.9 tro len.
-2. Chay `run.bat` de tu dong cai cac goi trong `requirements.txt` (neu co) va khoi dong may chu. Hien tai du an khong co file nay va chi dung thu vien chuan Python, nen khong can cai goi bo sung. Hoac chay `python main.py` trong thu muc du an.
+2. Chay `run.bat` de tu dong cai cac goi trong `requirements.txt` va khoi dong may chu. Hien tai du an chi dung thu vien chuan Python, nen khong can cai goi bo sung. Hoac chay `python main.py` trong thu muc du an.
 3. Mo http://127.0.0.1:8000.
 
 Chon ban do, toc do, sau do bat dau hoac tien tung luot. Nut tai log xuat CSV cac su kien di chuyen; nut tai ket qua xuat JSON theo ngay va tong ket. Ket qua lan cuoi cung cung duoc luu trong `localStorage` cua trinh duyet.
