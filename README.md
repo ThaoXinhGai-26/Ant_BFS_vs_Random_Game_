@@ -1,6 +1,6 @@
 # Kien tim thuc an: BFS vs Random
 
-Mo phong hai chien luoc tim moi tren cung ban do, cung thuc an va cung bo quai vat. Moi chien luoc co dan 50 kien; moi ngay toi da 3 kien con song moi dan duoc xuat quan. Mot ngay gom 100 luot va mo phong toi da 30 ngay. Hai to o hai goc doi dien va doi ben moi ngay.
+Mo phong hai chien luoc tim moi tren cung ban do, cung thuc an va cung bo quai vat. Moi chien luoc co dan 50 kien; moi ngay toi da 3 kien con song moi dan duoc xuat quan. Mot ngay gom 100 luot va mo phong toi da 30 ngay. To Random luon o goc tren trai, to BFS luon o goc duoi phai.
 
 ## Chay game
 

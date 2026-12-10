@@ -67,7 +67,7 @@
     // existing friendly trails are preferred and enemy trails mildly avoided.
     const safe = directions.map(direction => add(ant.pos, direction)).filter(point =>
       point[0] >= 0 && point[0] < state.width && point[1] >= 0 && point[1] < state.height &&
-      !state.walls.has(key(point)));
+      !isBlocked(point));
     const weighted = [];
     for (const point of safe) {
       const distance = Math.abs(point[0] - path[path.length - 1][0]) + Math.abs(point[1] - path[path.length - 1][1]);

@@ -1,6 +1,6 @@
 # Kien: chien luoc tim duong
 
-File `ant.js` tao cac kien va chon nuoc di cho hai chien luoc Random va BFS. Moi kien co ma so, vi tri hien tai, to nha, trang thai song/chet, trang thai dang mang moi va vet di chuyen. Dan kien duoc tao tai cung mot to; giao dien dieu phoi toi da 3 kien song moi dan moi ngay.
+File `ant.js` tao cac kien va chon nuoc di cho hai chien luoc Random va BFS. Moi kien co ma so, vi tri hien tai, to nha, trang thai song/chet, trang thai dang mang moi va vet di chuyen. Dan kien duoc tao tai cung mot to; giao dien dieu phoi toi da 3 kien song moi dan moi ngay, cho tung kien xuat phat cach nhau mot luot va tranh cac o dang co kien khac.
 
 ## Tim duong BFS
 
@@ -12,7 +12,7 @@ File `ant.js` tao cac kien va chon nuoc di cho hai chien luoc Random va BFS. Moi
 
 `randomNext` cung tim duong den moi gan nhat de biet huong va khoang cach muc tieu, sau do tao danh sach cac o ke can trong ban do va khong co tuong. Moi o duoc dua vao danh sach co trong so: o tiep theo tren duong BFS duoc uu tien, o gan dich co trong so cao hon, vet cua dan minh tang trong so va vet cua dan kia giam trong so. Chuong trinh lap lai moi o theo trong so roi boc tham ngau nhien.
 
-Vi vay Random van co huong tim moi va hoc theo vet, nhung duong di khong dam bao ngan nhat. Trong code hien tai, danh sach buoc ung vien cua Random chi loc bien ban do va tuong; no khong loc cac o nguy hiem bang `isBlocked`, nen kien Random co the chon buoc vao vung quai vat hoac bay. Khi mang moi, Random dung lai `bfsNext` de tim duong ve to.
+Vi vay Random van co huong tim moi va hoc theo vet, nhung duong di khong dam bao ngan nhat. Danh sach buoc ung vien loc bien ban do va moi o bi chan boi `isBlocked`; kien Random tranh tuong, quai vat, bay va cac o dang co kien khac. Khi mang moi, Random dung lai `bfsNext` de tim duong ve to.
 
 ## Demo tung buoc
 
