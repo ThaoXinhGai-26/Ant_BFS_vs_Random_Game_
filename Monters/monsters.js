@@ -6,10 +6,10 @@
 
   function createSet() {
     return [
-      { type: 'termite', pos: [6, 2], count: 0 },
-      { type: 'termite', pos: [4, 5], count: 0 },
-      { type: 'mantis', pos: [12, 3], prev: [11, 3], count: 0 },
-      { type: 'spider', pos: [9, 8], prev: [8, 8], count: 0, traps: [] }
+      { type: 'termite', pos: [10, 8], count: 0 },
+      { type: 'termite', pos: [19, 8], count: 0 },
+      { type: 'mantis', pos: [14, 12], prev: [13, 12], count: 0 },
+      { type: 'spider', pos: [19, 15], prev: [18, 15], count: 0, traps: [] }
     ];
   }
 

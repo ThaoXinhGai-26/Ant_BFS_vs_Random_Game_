@@ -1,6 +1,6 @@
 # Quai vat va moi nguy hiem
 
-`monsters.js` tao va cap nhat cac quai vat, xac dinh o nao kien khong the di vao theo tim duong, va kiem tra va cham gay nguy hiem. Bo quai vat ban dau gom hai moi, mot bo ngo ngua va mot nhen. Toa do khoi tao co dinh tren ban do; sau moi luot, moi con di chuyen ngau nhien.
+`monsters.js` tao va cap nhat cac quai vat, xac dinh o nao kien khong the di vao theo tim duong, va kiem tra va cham gay nguy hiem. Bo quai vat ban dau gom hai moi, mot bo ngo ngua va mot nhen. Chung xuat hien o khu vuc trung tam de khong tao loi the gan to cho rieng mot chien luoc; sau moi luot, moi con di chuyen ngau nhien.
 
 ## Chiem o va vung tan cong
 

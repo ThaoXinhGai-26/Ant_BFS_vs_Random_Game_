@@ -12,11 +12,11 @@ Chon ban do, toc do, sau do bat dau hoac tien tung luot. Nut tai log xuat CSV ca
 
 ## Cach mo phong
 
-- Ban do co kich thuoc 30 x 24; tuong thay doi theo ba lua chon ban do. Hai chien luoc thay phien di truoc theo luot.
+- Ban do co kich thuoc 30 x 24; moi van tao ngau nhien 9, 20 hoac 32 o tuong tuy theo do kho. Tuong tao thanh cac doan ngan, tranh vung quanh hai to va vi tri quai vat ban dau; bo sinh lai ban do neu tuong chan het duong noi hai goc. Hai chien luoc dung chung mot ban do, va JSON ket qua luu toa do tuong de co the doi chieu van da choi.
 - Moi ngay, toi da 3 kien song moi dan xuat quan. Kien di toi phan moi gan nhat; khi nhat moi, muc tieu chuyen thanh to cua kien. Chi giao moi ve to moi tang diem.
 - BFS tim duong ngan an toan theo so buoc. Random boc tham buoc ke can co trong so theo huong den dich va vet cua hai dan. Khi mang moi, ca hai dung BFS de tim duong ve.
 - Moi moi duoc sinh theo chu ky 4 phan moi 15 luot, toi da 160 phan tren ban va het han sau 60 luot. Moi dung yen va bi xoa khi kien nhat.
-- Ban do co hai moi, mot bo ngo ngua va mot nhen. Moi di trong vung 3x3; kien cham hai con moi khac nhau trong cung dot xuat quan se chet. Bo ngo ngua chiem 2 o, di trong vung 5x5 va tan cong trong vung 2 o quanh dau. Nhen chiem 2 o, di trong vung 3x3 va dat bay sau moi 5 buoc. Cham bo ngo ngua, nhen hoac bay la chet ngay.
+- Ban do co hai moi, mot bo ngo ngua va mot nhen; quai vat bat dau o khu vuc trung tam thay vi gan rieng to Random. Moi di trong vung 3x3; kien cham hai con moi khac nhau trong cung dot xuat quan se chet. Bo ngo ngua chiem 2 o, di trong vung 5x5 va tan cong trong vung 2 o quanh dau. Nhen chiem 2 o, di trong vung 3x3 va dat bay sau moi 5 buoc. Cham bo ngo ngua, nhen hoac bay la chet ngay.
 - Quai vat khong dung tren to; bo ngo ngua khong vao vung 2 o quanh to. Kien co the bi quai vat an neu quai vat di vao o kien dang dung.
 - Vet Random mau cam va BFS mau xanh duoc ve tren cung canvas. So sanh bang tong so phan moi giao ve to.
 
